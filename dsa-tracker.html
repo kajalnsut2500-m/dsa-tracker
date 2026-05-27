@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Mastery Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --easy: #22c55e;
+    --medium: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --done-bg: #0f2a1a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d0d1a 0%, #12102b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 36px 32px 28px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .title-block h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(90deg, #a78bfa, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .title-block p {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .stats-bar {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    display: block;
+  }
+  .stat .lbl {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .stat.easy .num { color: var(--easy); }
+  .stat.medium .num { color: var(--medium); }
+  .stat.total .num { color: #a78bfa; }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-pct {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #a78bfa;
+    min-width: 40px;
+    text-align: right;
+  }
+
+  /* DAY STREAK */
+  .streak-bar {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .streak-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+  }
+  .streak-dots {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .streak-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .streak-dot.active {
+    background: #f59e0b;
+  }
+  .streak-count {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #f59e0b;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 0;
+  }
+
+  /* TOPIC */
+  .topic {
+    margin-bottom: 32px;
+  }
+  .topic-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .topic-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #a78bfa;
+  }
+  .topic-progress {
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* PROBLEM ROW */
+  .problem {
+    display: grid;
+    grid-template-columns: 36px 60px 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+    transition: background 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+  .problem:hover {
+    background: #13131f;
+    border-color: var(--border);
+  }
+  .problem.done {
+    background: var(--done-bg);
+    border-color: #1a3d2a;
+  }
+  .problem.done .p-name {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .checkbox {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--muted);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .problem.done .checkbox {
+    background: var(--easy);
+    border-color: var(--easy);
+  }
+  .checkmark {
+    display: none;
+    color: #000;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .problem.done .checkmark { display: block; }
+
+  .p-num {
+    font-size: 0.65rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .p-name {
+    font-size: 0.82rem;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .p-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .p-name a:hover { color: #a78bfa; }
+
+  .badge {
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .badge.easy { background: #0f2a1a; color: var(--easy); }
+  .badge.medium { background: #2a1a00; color: var(--medium); }
+
+  .date-done {
+    font-size: 0.6rem;
+    color: var(--muted);
+    min-width: 70px;
+    text-align: right;
+  }
+
+  /* RESET BTN */
+  .reset-btn {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: #1e1e2e;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .reset-btn:hover { color: #ef4444; border-color: #ef4444; }
+
+  @media (max-width: 600px) {
+    .problem { grid-template-columns: 30px 50px 1fr auto; }
+    .date-done { display: none; }
+    header { padding: 20px 16px 16px; }
+    .title-block h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title-block">
+      <h1>DSA Mastery Sheet</h1>
+      <p>Striver-style · 50 Problems · 7 Topics</p>
+    </div>
+    <div class="stats-bar">
+      <div class="stat total">
+        <span class="num" id="solved-count">0</span>
+        <span class="lbl">Solved</span>
+      </div>
+      <div class="stat easy">
+        <span class="num" id="easy-count">0</span>
+        <span class="lbl">Easy</span>
+      </div>
+      <div class="stat medium">
+        <span class="num" id="med-count">0</span>
+        <span class="lbl">Medium</span>
+      </div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-pct" id="progress-pct">0%</div>
+  </div>
+  <div class="streak-bar">
+    <span class="streak-label">🔥 Streak</span>
+    <div class="streak-dots" id="streak-dots"></div>
+    <span class="streak-count" id="streak-count">0 days</span>
+  </div>
+</header>
+
+<main id="app"></main>
+<button class="reset-btn" onclick="resetAll()">↺ Reset All</button>
+
+<script>
+const DATA = [
+  { topic: "Arrays & Hashing", problems: [
+    { num: 1, name: "Two Sum", diff: "easy", url: "https://leetcode.com/problems/two-sum/" },
+    { num: 217, name: "Contains Duplicate", diff: "easy", url: "https://leetcode.com/problems/contains-duplicate/" },
+    { num: 242, name: "Valid Anagram", diff: "easy", url: "https://leetcode.com/problems/valid-anagram/" },
+    { num: 49, name: "Group Anagrams", diff: "medium", url: "https://leetcode.com/problems/group-anagrams/" },
+    { num: 347, name: "Top K Frequent Elements", diff: "medium", url: "https://leetcode.com/problems/top-k-frequent-elements/" },
+    { num: 238, name: "Product of Array Except Self", diff: "medium", url: "https://leetcode.com/problems/product-of-array-except-self/" },
+    { num: 128, name: "Longest Consecutive Sequence", diff: "medium", url: "https://leetcode.com/problems/longest-consecutive-sequence/" },
+  ]},
+  { topic: "Two Pointers & Sliding Window", problems: [
+    { num: 125, name: "Valid Palindrome", diff: "easy", url: "https://leetcode.com/problems/valid-palindrome/" },
+    { num: 167, name: "Two Sum II - Input Array Is Sorted", diff: "medium", url: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" },
+    { num: 15, name: "3Sum", diff: "medium", url: "https://leetcode.com/problems/3sum/" },
+    { num: 11, name: "Container With Most Water", diff: "medium", url: "https://leetcode.com/problems/container-with-most-water/" },
+    { num: 121, name: "Best Time to Buy and Sell Stock", diff: "easy", url: "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" },
+    { num: 3, name: "Longest Substring Without Repeating Characters", diff: "medium", url: "https://leetcode.com/problems/longest-substring-without-repeating-characters/" },
+    { num: 424, name: "Longest Repeating Character Replacement", diff: "medium", url: "https://leetcode.com/problems/longest-repeating-character-replacement/" },
+  ]},
+  { topic: "Stack & Binary Search", problems: [
+    { num: 20, name: "Valid Parentheses", diff: "easy", url: "https://leetcode.com/problems/valid-parentheses/" },
+    { num: 150, name: "Evaluate Reverse Polish Notation", diff: "medium", url: "https://leetcode.com/problems/evaluate-reverse-polish-notation/" },
+    { num: 22, name: "Generate Parentheses", diff: "medium", url: "https://leetcode.com/problems/generate-parentheses/" },
+    { num: 704, name: "Binary Search", diff: "easy", url: "https://leetcode.com/problems/binary-search/" },
+    { num: 74, name: "Search a 2D Matrix", diff: "medium", url: "https://leetcode.com/problems/search-a-2d-matrix/" },
+    { num: 153, name: "Find Minimum in Rotated Sorted Array", diff: "medium", url: "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" },
+  ]},
+  { topic: "Linked Lists", problems: [
+    { num: 206, name: "Reverse Linked List", diff: "easy", url: "https://leetcode.com/problems/reverse-linked-list/" },
+    { num: 21, name: "Merge Two Sorted Lists", diff: "easy", url: "https://leetcode.com/problems/merge-two-sorted-lists/" },
+    { num: 141, name: "Linked List Cycle", diff: "easy", url: "https://leetcode.com/problems/linked-list-cycle/" },
+    { num: 19, name: "Remove Nth Node From End of List", diff: "medium", url: "https://leetcode.com/problems/remove-nth-node-from-end-of-list/" },
+    { num: 138, name: "Copy List with Random Pointer", diff: "medium", url: "https://leetcode.com/problems/copy-list-with-random-pointer/" },
+  ]},
+  { topic: "Trees & Graphs", problems: [
+    { num: 226, name: "Invert Binary Tree", diff: "easy", url: "https://leetcode.com/problems/invert-binary-tree/" },
+    { num: 104, name: "Maximum Depth of Binary Tree", diff: "easy", url: "https://leetcode.com/problems/maximum-depth-of-binary-tree/" },
+    { num: 543, name: "Diameter of Binary Tree", diff: "easy", url: "https://leetcode.com/problems/diameter-of-binary-tree/" },
+    { num: 102, name: "Binary Tree Level Order Traversal", diff: "medium", url: "https://leetcode.com/problems/binary-tree-level-order-traversal/" },
+    { num: 98, name: "Validate Binary Search Tree", diff: "medium", url: "https://leetcode.com/problems/validate-binary-search-tree/" },
+    { num: 230, name: "Kth Smallest Element in a BST", diff: "medium", url: "https://leetcode.com/problems/kth-smallest-element-in-a-bst/" },
+    { num: 200, name: "Number of Islands", diff: "medium", url: "https://leetcode.com/problems/number-of-islands/" },
+    { num: 133, name: "Clone Graph", diff: "medium", url: "https://leetcode.com/problems/clone-graph/" },
+    { num: 207, name: "Course Schedule", diff: "medium", url: "https://leetcode.com/problems/course-schedule/" },
+    { num: 417, name: "Pacific Atlantic Water Flow", diff: "medium", url: "https://leetcode.com/problems/pacific-atlantic-water-flow/" },
+    { num: 994, name: "Rotting Oranges", diff: "medium", url: "https://leetcode.com/problems/rotting-oranges/" },
+  ]},
+  { topic: "Heaps, Backtracking & Tries", problems: [
+    { num: 215, name: "Kth Largest Element in an Array", diff: "medium", url: "https://leetcode.com/problems/kth-largest-element-in-an-array/" },
+    { num: 78, name: "Subsets", diff: "medium", url: "https://leetcode.com/problems/subsets/" },
+    { num: 46, name: "Permutations", diff: "medium", url: "https://leetcode.com/problems/permutations/" },
+    { num: 39, name: "Combination Sum", diff: "medium", url: "https://leetcode.com/problems/combination-sum/" },
+    { num: 79, name: "Word Search", diff: "medium", url: "https://leetcode.com/problems/word-search/" },
+    { num: 208, name: "Implement Trie (Prefix Tree)", diff: "medium", url: "https://leetcode.com/problems/implement-trie-prefix-tree/" },
+    { num: 211, name: "Design Add and Search Words Data Structure", diff: "medium", url: "https://leetcode.com/problems/design-add-and-search-words-data-structure/" },
+  ]},
+  { topic: "Dynamic Programming & Greedy", problems: [
+    { num: 70, name: "Climbing Stairs", diff: "easy", url: "https://leetcode.com/problems/climbing-stairs/" },
+    { num: 746, name: "Min Cost Climbing Stairs", diff: "easy", url: "https://leetcode.com/problems/min-cost-climbing-stairs/" },
+    { num: 198, name: "House Robber", diff: "medium", url: "https://leetcode.com/problems/house-robber/" },
+    { num: 5, name: "Longest Palindromic Substring", diff: "medium", url: "https://leetcode.com/problems/longest-palindromic-substring/" },
+    { num: 322, name: "Coin Change", diff: "medium", url: "https://leetcode.com/problems/coin-change/" },
+    { num: 300, name: "Longest Increasing Subsequence", diff: "medium", url: "https://leetcode.com/problems/longest-increasing-subsequence/" },
+    { num: 53, name: "Maximum Subarray", diff: "easy", url: "https://leetcode.com/problems/maximum-subarray/" },
+  ]},
+];
+
+const TOTAL = 50;
+let state = {};
+
+function loadState() {
+  try { state = JSON.parse(localStorage.getItem('dsa_progress') || '{}'); }
+  catch { state = {}; }
+}
+
+function saveState() {
+  localStorage.setItem('dsa_progress', JSON.stringify(state));
+}
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+}
+
+function toggle(id) {
+  if (state[id]) {
+    delete state[id];
+  } else {
+    state[id] = today();
+    updateStreak();
+  }
+  saveState();
+  render();
+}
+
+function updateStreak() {
+  let streakData = {};
+  try { streakData = JSON.parse(localStorage.getItem('dsa_streak') || '{}'); } catch {}
+  const t = today();
+  streakData[t] = (streakData[t] || 0) + 1;
+  localStorage.setItem('dsa_streak', JSON.stringify(streakData));
+}
+
+function getStreak() {
+  let streakData = {};
+  try { streakData = JSON.parse(localStorage.getItem('dsa_streak') || '{}'); } catch {}
+  const days = Object.keys(streakData).sort();
+  if (!days.length) return { count: 0, days: [] };
+  let streak = 0;
+  let cur = new Date(today());
+  while (true) {
+    const d = cur.toISOString().split('T')[0];
+    if (streakData[d]) { streak++; cur.setDate(cur.getDate() - 1); }
+    else break;
+  }
+  return { count: streak, days: days.slice(-14) };
+}
+
+function resetAll() {
+  if (confirm('Reset ALL progress? This cannot be undone.')) {
+    localStorage.removeItem('dsa_progress');
+    localStorage.removeItem('dsa_streak');
+    state = {};
+    render();
+  }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+  let totalSolved = 0, easySolved = 0, medSolved = 0;
+
+  DATA.forEach(topic => {
+    let topicSolved = 0;
+    let rows = '';
+    topic.problems.forEach(p => {
+      const id = `p${p.num}`;
+      const done = !!state[id];
+      if (done) { topicSolved++; totalSolved++; p.diff === 'easy' ? easySolved++ : medSolved++; }
+      rows += `
+        <div class="problem ${done ? 'done' : ''}" onclick="toggle('${id}')">
+          <div class="checkbox"><span class="checkmark">✓</span></div>
+          <span class="p-num">#${p.num}</span>
+          <span class="p-name"><a href="${p.url}" target="_blank" onclick="event.stopPropagation()">${p.name}</a></span>
+          <span class="badge ${p.diff}">${p.diff}</span>
+          <span class="date-done">${done ? fmtDate(state[id]) : ''}</span>
+        </div>`;
+    });
+    html += `
+      <div class="topic">
+        <div class="topic-header">
+          <span class="topic-name">${topic.topic}</span>
+          <span class="topic-progress">${topicSolved}/${topic.problems.length}</span>
+        </div>
+        ${rows}
+      </div>`;
+  });
+
+  app.innerHTML = html;
+
+  // Update header stats
+  document.getElementById('solved-count').textContent = totalSolved;
+  document.getElementById('easy-count').textContent = easySolved;
+  document.getElementById('med-count').textContent = medSolved;
+  const pct = Math.round((totalSolved / TOTAL) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+
+  // Streak
+  const { count, days } = getStreak();
+  const dots = document.getElementById('streak-dots');
+  dots.innerHTML = days.map(d => `<div class="streak-dot active" title="${d}"></div>`).join('');
+  // Add empty dots to show 14 day window
+  for (let i = days.length; i < 14; i++) dots.innerHTML += `<div class="streak-dot"></div>`;
+  document.getElementById('streak-count').textContent = count + (count === 1 ? ' day' : ' days');
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>
